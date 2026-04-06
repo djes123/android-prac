@@ -4,19 +4,21 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowBack
 import androidx.compose.material3.*
-import androidx.compose.runtime.*
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import com.example.data.preferences.FilterSettings
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FilterScreen(
     onBack: () -> Unit,
-    viewModel: FilterViewModel = koinViewModel()
+    viewModel: FilterViewModel = koinViewModel<FilterViewModel>()
 ) {
-    val settings by viewModel.settings.collectAsState()
+    val settings: FilterSettings = viewModel.settings.collectAsState().value
     val sortOptions = listOf("stars", "forks", "updated")
 
     Scaffold(

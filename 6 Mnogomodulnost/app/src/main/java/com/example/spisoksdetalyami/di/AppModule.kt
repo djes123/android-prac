@@ -20,7 +20,7 @@ val appModule = module {
     factory { AddFavoriteUseCase(get()) }
     factory { RemoveFavoriteUseCase(get()) }
 
-    viewModel { RepoListViewModel(get(), get(), get()) }
-    viewModel { FilterViewModel(get(), get()) }
-    viewModel { FavoritesViewModel(get(), get(), get()) }
+    viewModel { RepoListViewModel(get<GetReposUseCase>(), get<FilterPreferences>(), get<BadgeCache>()) }
+    viewModel { FilterViewModel(get<FilterPreferences>(), get<BadgeCache>()) }
+    viewModel { FavoritesViewModel(get<GetFavoritesUseCase>(), get<AddFavoriteUseCase>(), get<RemoveFavoriteUseCase>()) }
 }

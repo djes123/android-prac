@@ -2,8 +2,8 @@ package com.example.spisoksdetalyami.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.spisoksdetalyami.data.preferences.FilterPreferences
-import com.example.spisoksdetalyami.data.preferences.FilterSettings
+import com.example.data.preferences.FilterPreferences
+import com.example.data.preferences.FilterSettings
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch

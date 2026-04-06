@@ -1,8 +1,8 @@
 package com.example.data.repository
 
-import com.example.spisoksdetalyami.data.api.GithubApi
-import com.example.spisoksdetalyami.domain.model.Repo
-import com.example.spisoksdetalyami.domain.repository.RepoRepository
+import com.example.core.model.Repo
+import com.example.core.repository.RepoRepository
+import com.example.data.api.GithubApi
 
 class RepoRepositoryImpl(private val api: GithubApi) : RepoRepository {
 
@@ -21,7 +21,7 @@ class RepoRepositoryImpl(private val api: GithubApi) : RepoRepository {
                 isPrivate = dto.isPrivate,
                 ownerName = dto.owner.login,
                 htmlUrl = dto.htmlUrl,
-                updatedAt = dto.updatedAt.take(10), // только дата без времени
+                updatedAt = dto.updatedAt.take(10),
                 topics = dto.topics
             )
         }

@@ -2,9 +2,9 @@ package com.example.spisoksdetalyami.ui
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.example.spisoksdetalyami.data.preferences.FilterPreferences
-import com.example.spisoksdetalyami.domain.model.Repo
-import com.example.spisoksdetalyami.domain.usecase.GetReposUseCase
+import com.example.core.model.Repo
+import com.example.core.usecase.GetReposUseCase
+import com.example.data.preferences.FilterPreferences
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 

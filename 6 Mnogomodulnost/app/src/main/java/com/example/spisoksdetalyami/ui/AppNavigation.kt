@@ -10,8 +10,10 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
-import com.example.spisoksdetalyami.domain.model.Repo
+import com.example.core.model.Repo
 import org.koin.androidx.compose.koinViewModel
+import com.example.feature_profile.EditProfileScreen
+import com.example.feature_profile.ProfileScreen
 
 data class BottomNavItem(val label: String, val icon: ImageVector, val route: String)
 

@@ -1,9 +1,9 @@
 package com.example.data.repository
 
-import com.example.spisoksdetalyami.data.db.RepoDao
-import com.example.spisoksdetalyami.data.db.RepoEntity
-import com.example.spisoksdetalyami.domain.model.Repo
-import com.example.spisoksdetalyami.domain.repository.FavoritesRepository
+import com.example.core.model.Repo
+import com.example.core.repository.FavoritesRepository
+import com.example.data.db.RepoDao
+import com.example.data.db.RepoEntity
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.map
 
