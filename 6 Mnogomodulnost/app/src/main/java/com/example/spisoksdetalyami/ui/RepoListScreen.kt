@@ -3,7 +3,6 @@ package com.example.spisoksdetalyami.ui
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Refresh
@@ -16,6 +15,10 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.paging.LoadState
+import androidx.paging.compose.LazyPagingItems
+import androidx.paging.compose.collectAsLazyPagingItems
+import androidx.paging.compose.itemKey
 import com.example.core.model.Repo
 import org.koin.androidx.compose.koinViewModel
 
@@ -25,7 +28,7 @@ fun RepoListScreen(
     onRepoClick: (Repo) -> Unit,
     viewModel: RepoListViewModel = koinViewModel<RepoListViewModel>()
 ) {
-    val uiState by viewModel.uiState.collectAsState()
+    val lazyRepos: LazyPagingItems<Repo> = viewModel.reposFlow.collectAsLazyPagingItems()
     var searchQuery by remember { mutableStateOf("android") }
 
     Scaffold(
@@ -37,7 +40,10 @@ fun RepoListScreen(
                     titleContentColor = Color.White
                 ),
                 actions = {
-                    IconButton(onClick = { viewModel.loadRepos(searchQuery) }) {
+                    IconButton(onClick = {
+                        viewModel.loadRepos(searchQuery)
+                        lazyRepos.refresh()
+                    }) {
                         Icon(Icons.Default.Refresh, contentDescription = "Refresh", tint = Color.White)
                     }
                 }
@@ -57,16 +63,22 @@ fun RepoListScreen(
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp, vertical = 8.dp),
                 trailingIcon = {
-                    TextButton(onClick = { viewModel.loadRepos(searchQuery) }) {
+                    TextButton(onClick = {
+                        viewModel.loadRepos(searchQuery)
+                        lazyRepos.refresh()
+                    }) {
                         Text("Search")
                     }
                 },
                 singleLine = true
             )
 
-            when (val state = uiState) {
-                is RepoUiState.Loading -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+            when (lazyRepos.loadState.refresh) {
+                is LoadState.Loading -> {
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Column(horizontalAlignment = Alignment.CenterHorizontally) {
                             CircularProgressIndicator()
                             Spacer(modifier = Modifier.height(16.dp))
@@ -75,32 +87,36 @@ fun RepoListScreen(
                     }
                 }
 
-                is RepoUiState.Error -> {
-                    Box(modifier = Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
+                is LoadState.Error -> {
+                    val error = lazyRepos.loadState.refresh as LoadState.Error
+                    Box(
+                        modifier = Modifier.fillMaxSize(),
+                        contentAlignment = Alignment.Center
+                    ) {
                         Column(
                             horizontalAlignment = Alignment.CenterHorizontally,
                             modifier = Modifier.padding(32.dp)
                         ) {
                             Text(
-                                text = "⚠️ Error",
+                                text = "Error",
                                 style = MaterialTheme.typography.headlineSmall,
                                 color = MaterialTheme.colorScheme.error
                             )
                             Spacer(modifier = Modifier.height(8.dp))
                             Text(
-                                text = state.message,
+                                text = error.error.message ?: "Unknown error",
                                 textAlign = TextAlign.Center,
                                 color = MaterialTheme.colorScheme.onSurfaceVariant
                             )
                             Spacer(modifier = Modifier.height(16.dp))
-                            Button(onClick = { viewModel.loadRepos(searchQuery) }) {
+                            Button(onClick = { lazyRepos.refresh() }) {
                                 Text("Retry")
                             }
                         }
                     }
                 }
 
-                is RepoUiState.Success -> {
+                is LoadState.NotLoading -> {
                     LazyColumn(
                         contentPadding = PaddingValues(
                             start = 16.dp, end = 16.dp,
@@ -108,8 +124,44 @@ fun RepoListScreen(
                         ),
                         verticalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        items(state.repos, key = { it.id }) { repo ->
-                            RepoCard(repo = repo, onClick = { onRepoClick(repo) })
+                        items(
+                            count = lazyRepos.itemCount,
+                            key = lazyRepos.itemKey { it.id }
+                        ) { index ->
+                            val repo = lazyRepos[index]
+                            if (repo != null) {
+                                RepoCard(repo = repo, onClick = { onRepoClick(repo) })
+                            }
+                        }
+
+                        item {
+                            when (lazyRepos.loadState.append) {
+                                is LoadState.Loading -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        CircularProgressIndicator(modifier = Modifier.size(32.dp))
+                                    }
+                                }
+
+                                is LoadState.Error -> {
+                                    Box(
+                                        modifier = Modifier
+                                            .fillMaxWidth()
+                                            .padding(16.dp),
+                                        contentAlignment = Alignment.Center
+                                    ) {
+                                        Button(onClick = { lazyRepos.retry() }) {
+                                            Text("Retry loading more")
+                                        }
+                                    }
+                                }
+
+                                is LoadState.NotLoading -> {}
+                            }
                         }
                     }
                 }

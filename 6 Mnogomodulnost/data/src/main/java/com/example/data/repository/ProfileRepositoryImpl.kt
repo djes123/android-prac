@@ -18,6 +18,7 @@ class ProfileRepositoryImpl(private val context: Context) : ProfileRepository {
     private val RESUME_URL = stringPreferencesKey("resume_url")
     private val POSITION = stringPreferencesKey("position")
     private val PAIR_TIME = stringPreferencesKey("pair_time")
+    private val NOTIFICATION_DEST = stringPreferencesKey("notification_destination")
 
     override fun getProfile(): Flow<UserProfile> = context.profileDataStore.data.map { prefs ->
         UserProfile(
@@ -25,7 +26,8 @@ class ProfileRepositoryImpl(private val context: Context) : ProfileRepository {
             photoUri = prefs[PHOTO_URI] ?: "",
             resumeUrl = prefs[RESUME_URL] ?: "",
             position = prefs[POSITION] ?: "",
-            pairTime = prefs[PAIR_TIME] ?: ""
+            pairTime = prefs[PAIR_TIME] ?: "",
+            notificationDestination = prefs[NOTIFICATION_DEST] ?: "list"
         )
     }
 
@@ -36,6 +38,7 @@ class ProfileRepositoryImpl(private val context: Context) : ProfileRepository {
             prefs[RESUME_URL] = profile.resumeUrl
             prefs[POSITION] = profile.position
             prefs[PAIR_TIME] = profile.pairTime
+            prefs[NOTIFICATION_DEST] = profile.notificationDestination
         }
     }
 }

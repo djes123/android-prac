@@ -6,9 +6,9 @@ import android.content.Intent
 import com.example.spisoksdetalyami.notification.NotificationHelper
 
 class AlarmReceiver : BroadcastReceiver() {
-
     override fun onReceive(context: Context, intent: Intent) {
         val userName = intent.getStringExtra("user_name") ?: "Студент"
-        NotificationHelper.showNotification(context, userName)
+        val destination = intent.getStringExtra("destination") ?: "list"
+        NotificationHelper.showNotification(context, userName, destination)
     }
 }

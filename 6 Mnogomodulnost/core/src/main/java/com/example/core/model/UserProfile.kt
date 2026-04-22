@@ -5,5 +5,6 @@ data class UserProfile(
     val photoUri: String = "",
     val resumeUrl: String = "",
     val position: String = "",
-    val pairTime: String = ""
+    val pairTime: String = "",
+    val notificationDestination: String = "list"
 )

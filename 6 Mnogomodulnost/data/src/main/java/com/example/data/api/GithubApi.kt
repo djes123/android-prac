@@ -9,6 +9,7 @@ interface GithubApi {
     suspend fun searchRepos(
         @Query("q") query: String,
         @Query("sort") sort: String,
-        @Query("per_page") perPage: Int = 20
+        @Query("per_page") perPage: Int = 20,
+        @Query("page") page: Int = 1
     ): SearchResponse
 }

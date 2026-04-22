@@ -25,19 +25,27 @@ object NotificationHelper {
         manager.createNotificationChannel(channel)
     }
 
-    fun showNotification(context: Context, userName: String) {
+    fun showNotification(context: Context, userName: String, destination: String) {
         val intent = Intent(context, MainActivity::class.java).apply {
             flags = Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK
+            putExtra("destination", destination)
         }
+
         val pendingIntent = PendingIntent.getActivity(
             context, 0, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
         )
 
+        val title = "Время пары!"
+        val message = when (destination) {
+            "profile" -> "$userName, время проверить профиль!"
+            else -> "$userName, начинается пара по мобильной разработке!"
+        }
+
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
             .setSmallIcon(android.R.drawable.ic_dialog_info)
-            .setContentTitle("Время пары!")
-            .setContentText("$userName, начинается любимая пара по мобильной разработке!")
+            .setContentTitle(title)
+            .setContentText(message)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setContentIntent(pendingIntent)
             .setAutoCancel(true)

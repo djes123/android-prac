@@ -47,6 +47,10 @@ fun EditProfileScreen(
     var position by remember(profile.position) { mutableStateOf(profile.position) }
     var photoUri by remember(profile.photoUri) { mutableStateOf(profile.photoUri) }
     var pairTime by remember(profile.pairTime) { mutableStateOf(profile.pairTime) }
+    var notificationDestination by remember(profile.notificationDestination) {
+        mutableStateOf(profile.notificationDestination)
+    }
+
     var pairTimeError by remember { mutableStateOf(false) }
     var showPhotoDialog by remember { mutableStateOf(false) }
     var showPermissionDenied by remember { mutableStateOf(false) }
@@ -107,7 +111,10 @@ fun EditProfileScreen(
             onDismissRequest = { showTimePicker = false },
             title = { Text("Select time") },
             text = {
-                Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier.fillMaxWidth()
+                ) {
                     TimePicker(state = timePickerState)
                 }
             },
@@ -121,7 +128,9 @@ fun EditProfileScreen(
                 }) { Text("OK") }
             },
             dismissButton = {
-                TextButton(onClick = { showTimePicker = false }) { Text("Cancel") }
+                TextButton(onClick = { showTimePicker = false }) {
+                    Text("Cancel")
+                }
             }
         )
     }
@@ -135,24 +144,34 @@ fun EditProfileScreen(
                     TextButton(
                         onClick = {
                             showPhotoDialog = false
-                            val permission = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
-                                Manifest.permission.READ_MEDIA_IMAGES
-                            else Manifest.permission.READ_EXTERNAL_STORAGE
+                            val permission =
+                                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU)
+                                    Manifest.permission.READ_MEDIA_IMAGES
+                                else Manifest.permission.READ_EXTERNAL_STORAGE
+
                             if (ContextCompat.checkSelfPermission(context, permission)
                                 == PackageManager.PERMISSION_GRANTED
-                            ) galleryLauncher.launch("image/*")
-                            else galleryPermissionLauncher.launch(permission)
+                            ) {
+                                galleryLauncher.launch("image/*")
+                            } else {
+                                galleryPermissionLauncher.launch(permission)
+                            }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Gallery") }
+
                     TextButton(
                         onClick = {
                             showPhotoDialog = false
                             if (ContextCompat.checkSelfPermission(
-                                    context, Manifest.permission.CAMERA
+                                    context,
+                                    Manifest.permission.CAMERA
                                 ) == PackageManager.PERMISSION_GRANTED
-                            ) cameraLauncher.launch(cameraImageUri)
-                            else cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                            ) {
+                                cameraLauncher.launch(cameraImageUri)
+                            } else {
+                                cameraPermissionLauncher.launch(Manifest.permission.CAMERA)
+                            }
                         },
                         modifier = Modifier.fillMaxWidth()
                     ) { Text("Camera") }
@@ -160,7 +179,9 @@ fun EditProfileScreen(
             },
             confirmButton = {},
             dismissButton = {
-                TextButton(onClick = { showPhotoDialog = false }) { Text("Cancel") }
+                TextButton(onClick = { showPhotoDialog = false }) {
+                    Text("Cancel")
+                }
             }
         )
     }
@@ -171,7 +192,9 @@ fun EditProfileScreen(
             title = { Text("Permission denied") },
             text = { Text("Cannot access photos without permission.") },
             confirmButton = {
-                TextButton(onClick = { showPermissionDenied = false }) { Text("OK") }
+                TextButton(onClick = { showPermissionDenied = false }) {
+                    Text("OK")
+                }
             }
         )
     }
@@ -192,6 +215,7 @@ fun EditProfileScreen(
             )
         }
     ) { padding ->
+
         Column(
             modifier = Modifier
                 .fillMaxSize()
@@ -201,6 +225,7 @@ fun EditProfileScreen(
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(16.dp)
         ) {
+
             Box(contentAlignment = Alignment.BottomEnd) {
                 Box(
                     modifier = Modifier
@@ -221,11 +246,11 @@ fun EditProfileScreen(
                         Icon(
                             Icons.Default.Person,
                             contentDescription = null,
-                            modifier = Modifier.size(72.dp),
-                            tint = MaterialTheme.colorScheme.onPrimaryContainer
+                            modifier = Modifier.size(72.dp)
                         )
                     }
                 }
+
                 Box(
                     modifier = Modifier
                         .size(36.dp)
@@ -235,41 +260,34 @@ fun EditProfileScreen(
                 ) {
                     Icon(
                         Icons.Default.CameraAlt,
-                        contentDescription = "Change photo",
+                        contentDescription = null,
                         tint = Color.White,
                         modifier = Modifier.size(20.dp)
                     )
                 }
             }
 
-            Text(
-                "Tap photo to change",
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            Text("Tap photo to change")
 
             OutlinedTextField(
                 value = fullName,
                 onValueChange = { fullName = it },
                 label = { Text("Full Name") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = position,
                 onValueChange = { position = it },
                 label = { Text("Position") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
                 value = resumeUrl,
                 onValueChange = { resumeUrl = it },
                 label = { Text("Resume / Portfolio URL") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true
+                modifier = Modifier.fillMaxWidth()
             )
 
             OutlinedTextField(
@@ -279,29 +297,35 @@ fun EditProfileScreen(
                     pairTimeError = it.isNotBlank() && !isValidTime(it)
                 },
                 label = { Text("Pair time (HH:mm)") },
-                modifier = Modifier.fillMaxWidth(),
-                singleLine = true,
                 isError = pairTimeError,
-                supportingText = {
-                    if (pairTimeError) {
-                        Text(
-                            "Invalid format. Use HH:mm (e.g. 09:30)",
-                            color = MaterialTheme.colorScheme.error
-                        )
-                    }
-                },
+                modifier = Modifier.fillMaxWidth(),
                 trailingIcon = {
                     IconButton(onClick = { showTimePicker = true }) {
-                        Icon(
-                            Icons.Default.AccessTime,
-                            contentDescription = "Pick time",
-                            tint = MaterialTheme.colorScheme.primary
-                        )
+                        Icon(Icons.Default.AccessTime, contentDescription = null)
                     }
                 }
             )
 
-            Spacer(modifier = Modifier.height(8.dp))
+            Text(
+                "Open on notification tap",
+                style = MaterialTheme.typography.titleSmall
+            )
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                FilterChip(
+                    selected = notificationDestination == "list",
+                    onClick = { notificationDestination = "list" },
+                    label = { Text("Repo List") }
+                )
+                FilterChip(
+                    selected = notificationDestination == "profile",
+                    onClick = { notificationDestination = "profile" },
+                    label = { Text("Profile") }
+                )
+            }
 
             Button(
                 onClick = {
@@ -309,18 +333,19 @@ fun EditProfileScreen(
                         pairTimeError = true
                         return@Button
                     }
+
                     viewModel.saveProfile(
                         UserProfile(
                             fullName = fullName,
                             photoUri = photoUri,
                             resumeUrl = resumeUrl,
                             position = position,
-                            pairTime = pairTime
+                            pairTime = pairTime,
+                            notificationDestination = notificationDestination
                         )
                     )
                     onBack()
                 },
-                enabled = !pairTimeError,
                 modifier = Modifier.fillMaxWidth()
             ) {
                 Text("Done")

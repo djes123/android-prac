@@ -29,12 +29,12 @@ class ProfileViewModel(
         viewModelScope.launch {
             saveProfileUseCase(profile)
             if (profile.pairTime.isNotBlank()) {
-                scheduleAlarm(profile.pairTime, profile.fullName)
+                scheduleAlarm(profile.pairTime, profile.fullName, profile.notificationDestination)
             }
         }
     }
 
-    private fun scheduleAlarm(time: String, userName: String) {
+    private fun scheduleAlarm(time: String, userName: String, destination: String) {
         val parts = time.split(":")
         if (parts.size != 2) return
         val hour = parts[0].toIntOrNull() ?: return
@@ -53,7 +53,9 @@ class ProfileViewModel(
         val intent = Intent().apply {
             setClassName(context, "com.example.spisoksdetalyami.receiver.AlarmReceiver")
             putExtra("user_name", userName)
+            putExtra("destination", destination)
         }
+
         val pendingIntent = PendingIntent.getBroadcast(
             context, 0, intent,
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE

@@ -11,17 +11,22 @@ import androidx.navigation.NavType
 import androidx.navigation.compose.*
 import androidx.navigation.navArgument
 import com.example.core.model.Repo
-import org.koin.androidx.compose.koinViewModel
 import com.example.feature_profile.EditProfileScreen
 import com.example.feature_profile.ProfileScreen
+import org.koin.androidx.compose.koinViewModel
 
 data class BottomNavItem(val label: String, val icon: ImageVector, val route: String)
 
 @Composable
-fun AppNavigation() {
+fun AppNavigation(startDestination: String = "list") {
     val navController = rememberNavController()
     val listViewModel: RepoListViewModel = koinViewModel()
     val hasActiveFilters by listViewModel.hasActiveFilters.collectAsState()
+
+    val initialRoute = when (startDestination) {
+        "profile" -> "profile"
+        else -> "repos"
+    }
 
     val bottomNavItems = listOf(
         BottomNavItem("Repos", Icons.Default.Home, "repos"),
@@ -36,7 +41,9 @@ fun AppNavigation() {
 
     Scaffold(
         bottomBar = {
-            if (currentRoute?.startsWith("detail") == false) {
+            if (currentRoute?.startsWith("detail") == false &&
+                currentRoute?.startsWith("edit_profile") == false
+            ) {
                 NavigationBar {
                     bottomNavItems.forEach { item ->
                         NavigationBarItem(
@@ -66,7 +73,7 @@ fun AppNavigation() {
     ) { padding ->
         NavHost(
             navController = navController,
-            startDestination = "repos",
+            startDestination = initialRoute,
             modifier = Modifier.padding(padding)
         ) {
             composable("repos") {
